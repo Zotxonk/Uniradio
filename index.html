@@ -90,31 +90,74 @@
             background-attachment: fixed;
         }
 
-        /* Suwak Głośności */
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #fff;
+        /* Popup z opisem audycji */
+        .schedule-card-clickable {
             cursor: pointer;
-            transition: transform 0.1s;
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.3s ease;
         }
-        input[type=range]::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
+        .schedule-card-clickable:hover {
+            transform: translateY(-2px);
+            background: rgba(30, 41, 59, 0.9);
         }
-        input[type=range]::-moz-range-thumb {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #fff;
+        .schedule-card-clickable:focus-visible {
+            outline: 2px solid #38bdf8;
+            outline-offset: 2px;
+        }
+        #show-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: rgba(2, 6, 23, 0.78);
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        #show-modal.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #show-modal-card {
+            position: relative;
+            width: 100%;
+            max-width: 34rem;
+            max-height: 85vh;
+            overflow-y: auto;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-top: 4px solid #8b5cf6;
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            transform: scale(0.95) translateY(8px);
+            transition: transform 0.25s ease;
+        }
+        #show-modal.is-open #show-modal-card {
+            transform: scale(1) translateY(0);
+        }
+        #show-modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 2.25rem;
+            height: 2.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
             cursor: pointer;
-            border: none;
-            transition: transform 0.1s;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
-        input[type=range]::-moz-range-thumb:hover {
-            transform: scale(1.2);
+        #show-modal-close:hover {
+            background: rgba(51, 65, 85, 0.95);
+            color: #ffffff;
         }
     </style>
 </head>
@@ -237,7 +280,7 @@
                         </div>
 
                         <div id="calendar-grid" class="flex flex-col gap-1 text-center text-sm font-medium">
-                            </div>
+                        </div>
 
                         <div class="mt-8 space-y-3">
                             <div class="text-xs text-gray-400 flex items-center gap-3">
@@ -261,11 +304,11 @@
                 <div class="lg:col-span-3">
                     <div class="mb-6 border-b border-slate-700/50 pb-4">
                         <h3 id="schedule-variant-title" class="text-2xl font-bold">
-                            </h3>
+                        </h3>
                     </div>
 
                     <div id="schedule-panels" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        </div>
+                    </div>
 
                     <div class="mt-12 text-center bg-slate-800/30 p-6 rounded-2xl border border-slate-700/50 hover:bg-slate-800/50 transition duration-300">
                         <p class="text-gray-400 text-sm">Chcesz poprowadzić własną audycję? <a href="#contact" class="text-radio-accent hover:text-radio-pink transition font-bold text-lg ml-2">Zgłoś się do nas!</a></p>
@@ -530,6 +573,20 @@
         </a>
     </div>
 
+    <!-- Popup z opisem audycji -->
+    <div id="show-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="show-modal-title" onclick="if (event.target === this) closeShowModal()">
+        <div id="show-modal-card">
+            <button id="show-modal-close" type="button" onclick="closeShowModal()" aria-label="Zamknij opis audycji">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <span id="show-modal-time" class="font-bold text-xs font-mono tracking-wide block mb-1"></span>
+            <h3 id="show-modal-title" class="text-2xl font-bold text-white pr-10 leading-tight"></h3>
+            <p id="show-modal-presenter" class="text-sm text-gray-400 mt-1"></p>
+            <div class="border-t border-slate-700/50 my-4"></div>
+            <p id="show-modal-description" class="text-gray-300 text-sm md:text-base leading-relaxed"></p>
+        </div>
+    </div>
+
     <script>
         // --- SYSTEM COOKIES & RODO ---
         const GA_TRACKING_ID = 'G-RX84HKZJEC';
@@ -700,7 +757,7 @@
             }
         };
 
-        // --- BAZA DANYCH RAMÓWKI (od 21 października 2026) ---
+        // --- JESIENNO-ZIMOWA RAMÓWKA (od 21 października 2026 do końca marca 2027) ---
         const autumnScheduleData = {
             wariantA: {
                 poniedzialek: [
@@ -721,7 +778,7 @@
                     { time: "18:25", title: "Wejście na Antenę", presenter: "" },
                     { time: "18:30", title: "Podium", presenter: "Agnieszka" },
                     { time: "19:15", title: "ŻETO", presenter: "Max" },
-                    { time: "20:00", title: "Dźwięki subiektywne", presenter: "Monika Werbicka" },
+                    { time: "20:00", title: "Dźwięki Subiektywne", presenter: "Monika Werbicka" },
                     { time: "21:00", title: "Zejście z Anteny", presenter: "" }
                 ]
             },
@@ -744,12 +801,96 @@
         };
 
         const minAllowedDate = new Date(2026, 1, 25);
-        const endOfScheduleDate = new Date(2026, 5, 15); // Zmienna ucinająca ramówkę po 14 czerwca 2026
-        const autumnScheduleStart = new Date(2026, 9, 21); // Start nowej ramówki od 21 października 2026
-        const autumnScheduleEnd = new Date(2027, 3, 1); // Koniec ramówki z końcem marca 2027
+        const endOfScheduleDate = new Date(2026, 5, 15); // Koniec wiosennej ramówki po 14 czerwca 2026
+        const summerFridayStart = new Date(2026, 6, 24); // Start letniej ramówki (24 lipca 2026)
+        const autumnScheduleStart = new Date(2026, 9, 21); // Start nowej ramówki (21 października 2026)
+        const autumnScheduleEnd = new Date(2027, 3, 1); // Koniec nowej ramówki po marcu 2027
         const cancelledDates = [
             '2026-02-27', '2026-03-04', '2026-03-25', '2026-04-02', '2026-04-03', '2026-05-01', '2026-10-30', '2026-11-09', '2026-11-11', '2026-11-13'
         ];
+
+        // --- OPISY AUDYCJI (POPUP) ---
+        const showDescriptions = {
+            "replay": "Replay to audycja poświęcona muzyce w grach wideo i jej roli w procesie twórczym. Poprzez powroty do starszych i nowszych tytułów przyglądamy się ich ścieżkom dźwiękowym, osadzając je w szerszym kontekście kulturowym. Jej celem jest ukazanie złożoności gier wideo jako medium multimedialnego, w którym muzyka stanowi istotny element budowania doświadczeń gracza.",
+            "europejski banger": 'Eurowizja to wydarzenie powszechnie znane i cieszące się co roku sporym zainteresowaniem. Ale czy znacie całą historię festiwalu, skandale i utwory warte zapamiętania? W audycji "europejski banger" przybliżymy najważniejsze i najciekawsze występy wyróżniając każdego uczestnika - państwo i omawiając jego wpływ na festiwal',
+            "co z tym filmem?": 'W kinematografii każdego państwa kryją się filmy zapomniane, niechciane, niewygodne albo dziś kwitowane stwierdzeniem "źle starzejących się". W audycji "Co z tym filmem?" postaramy się znaleźć przyczyny społecznego ostracyzmu filmowego i filmów - duchów. Dlaczego niektóre z nich są zapomniane, niektóre związane z obyczajowym skandalem, a niektóre stają się niewygodne do przedyskutowania?',
+            "kram": "KRAM jak żaden inny. Za każdym razem gdy się rozstawia, wystawiane jest na nim coś nieco innego. Audycja (głównie) muzyczna, która porusza wiele tematów - po premiery i recenzje najnowszych wydań muzycznych, przez rozmowy o najnowszych nowinkach ze świata kultury. Towar KRAMowi dostarcza Dawid Gruszka.",
+            "tajemnice historii": "W Tajemnicach Historii przyglądamy się ludziom – część z nich znamy ze szkoły i lekcji historii, a część pozostaje nieznana. Celem Tajemnic jest spojrzenie na konkretne postacie historyczne jak na prawdziwych ludzi, pełnych pasji, zalet i wad, których decyzje zmieniały losy świata. Tajemnice odgrzebuje dla was Wojtek Paszko.",
+            "wzgórza opowieści": "Na Wzgórzach Opowieści ożywają klasyki literatury grozy. Co dwa tygodnie zanurzamy się w inne rejony niesamowitości by na nowo odnaleźć strach, dziwność, miłość, nienawiść i wszystko to, co powoduje dreszczyk emocji na plecach. Opowieści wybiera i czyta Wojtek Paszko.",
+            "blaszak": "Metalowa audycja muzyczna, w której Laurenty Potocki co tydzień omawia konkretne zjawisko z polskiej lub zagranicznej sceny metalowej — album, zespół czy poszczególne wydarzenie. Z audycji na audycję dobierany jest nowy cel, przez co brzmienie cięższych podgatunków jak death czy black metal miesza się z tradycyjnymi dźwiękami thrash lub heavy metalu, a także skocznymi i wesołymi wariantami tej muzyki.",
+            "dziewczyna pop": "Audycja, w której Oliwia Mik omawia kariery poszczególnych artystek tworzących muzykę pop. Możecie w niej usłyszeć o początkach artystycznych twórczyń oraz posłuchać, o czym śpiewają w swoich albumach, jakich instrumentów wykorzystują do nagrań, czy o przełomach w ich karierach. Poza tym jest mowa również o ich osiągnięciach, które pokazują wpływ artystek ze starszych i młodszych pokoleń na ten rodzaj i styl muzyki.",
+            "kakofonia": 'Kacper Augustyniak przedstawia kanon jego zdaniem tzw. "postaci kluczowych". Analizując mity i mierzy się z pomnikami wielkimi, ale też tymi bardziej zapomnianymi. Tematyka zróżnicowana, od wielkich wodzów po artystycznych pariasów.',
+            "(nie)dobre, bo polskie": "Laurenty Potocki i Dawid Gruszka przemierzają niebezpieczne tereny polskich dzieł kultury o wątpliwej jakości. Dyskutujemy, omawiamy, krytykujemy, śmiejemy się z absurdów. Jak się okazuje — nie wszystko co polskie, musi być dobre.",
+            "dźwięki subiektywne": "Kto powiedział, że o muzyce trzeba mówić obiektywnie? Moje płyty, moje historie, nasza wspólna częstotliwość. W „Dźwiękach subiektywnych” gram i gadam o tym, co naprawdę mnie rusza. Biorę na warsztat kultowe albumy i legendarne koncerty, dorzucam anegdoty zza kulis i filtruję historię muzyki przez osobiste zachwyty. Zero nudnej encyklopedii, 100% emocji i audycja robiona po mojemu. Włącz i posłuchajmy razem czegoś dobrego.",
+            "my name is bond": "Isia Bond magluje artystów w ramach audycji wywiadowczych i prowadzi nieustające śledztwo w sprawie najświeższych wydarzeń ze świata kultury i sztuki 👽",
+            "głos azji": "Annyeong! Ni Hao! Każdy Głos Azji to nowa muzyka z różnych części Azji (głównie wschodniej) pod wspólnym tematem przewodnim. Subiektywna mieszanka znanych artystów i całkowicie nowych twarzy wybrana specjalnie przez prowadzącą — Weronikę Kosobudzką. Głos Azji jest okazją do otworzenia się na nowe dźwięki.",
+            "podium": "Audycja Podium to garść informacji sportowych ze świata Formuły 1 oraz skoków narciarskich. Nie tylko przebieg wyścigów i konkursów, ale też plotki i ciekawostki. Do tego muzyka, która albo nawiązuje tematycznie do wydarzenia (jak np. muzyka country, kiedy w audycji jest o wyścigu w Texasie) albo jest w ojczystym języku miejsca, w którym odbyły się zawody.",
+            "żeto": "ŻETO - żurnal elektro-tech i oprogramowania, z dziennikiem ma to obecnie niewiele wspólnego, ale stawia sobie za zadanie przybliżyć jeden bądź więcej tematów z dziedziny cyfrowej. Poruszamy zagadnienia open source oraz uzależnienia od globalnych big techów, już nie tylko przestrzeni naszych słuchawek, telefonów, czy komputerów, ale też naszych instytucji oraz państw. Co do zasady rozdziały poprzedzielane są muzyką z gatunku stoner, ale im bardziej temat odcinku zbliża się ku techno feudalizmowi tym więcej występuje nut sludge.",
+            "po seansie": "Czy można rozmawiać o filmie, którego się nie widziało? „Po Seansie” to audycja poświęcona kinu, w której omawiane są wybrane produkcje i ich znaczenie w szerszym kontekście. To przestrzeń na filmową analizę, własne interpretacje i wymianę spostrzeżeń - zarówno dla tych, którzy mają już seans za sobą, jak i tych, którzy chcą dowiedzieć się więcej o filmie bez konieczności jego oglądania.",
+            "w co dzisiaj pogramy?": "Fascynują cię gry komputerowe? Lubisz planszówki lub chcesz wiedzieć, co dzieję się w świecie konsol? To właśnie audycja dla ciebie! Remigiusz Sitnik opowiada o najnowszych nowościach dostępnych na Steamie, przygląda się ofertach konsolowych oraz rozkłada na czynniki pierwsze ciekawe gry planszowe. Na koniec przypomina też o promocjach, w których można zgarnąć nową pozycję w świetnej cenie. Wszystko to z pasji do ludzkiej sztuki i wysiłku, jaki wkładają całe zespoły artystów w gry."
+        };
+
+        function getShowDescription(title) {
+            if (!title) return null;
+            return showDescriptions[title.trim().toLowerCase()] || null;
+        }
+
+        function openShowModal(title, presenter, time, colorKey) {
+            const description = getShowDescription(title);
+            if (!description) return;
+
+            const modal = document.getElementById('show-modal');
+            const card = document.getElementById('show-modal-card');
+            const timeEl = document.getElementById('show-modal-time');
+            const titleEl = document.getElementById('show-modal-title');
+            const presenterEl = document.getElementById('show-modal-presenter');
+            const descEl = document.getElementById('show-modal-description');
+
+            const accentColors = {
+                'radio-neon': '#38bdf8',
+                'radio-pink': '#f472b6',
+                'radio-accent': '#8b5cf6'
+            };
+            const accentColor = accentColors[colorKey] || '#8b5cf6';
+
+            if (card) card.style.borderTopColor = accentColor;
+            if (timeEl) {
+                timeEl.textContent = time || '';
+                timeEl.style.color = accentColor;
+            }
+            if (titleEl) titleEl.textContent = title;
+            if (presenterEl) {
+                if (presenter) {
+                    presenterEl.textContent = presenter;
+                    presenterEl.style.display = 'block';
+                } else {
+                    presenterEl.textContent = '';
+                    presenterEl.style.display = 'none';
+                }
+            }
+            if (descEl) descEl.textContent = description;
+
+            if (modal) {
+                modal.classList.add('is-open');
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeShowModal() {
+            const modal = document.getElementById('show-modal');
+            if (modal) {
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeShowModal();
+            }
+        });
 
         // --- POMOCNICZE FUNKCJE CZASOWE ---
         function formatDateStr(dateObj) {
@@ -779,63 +920,43 @@
             const dateStr = formatDateStr(dateObj);
             if (cancelledDates.includes(dateStr)) return null;
 
-            if (dateStr === '2026-09-04') {
-                return [
-                    { time: "16:40", title: "Wejście na Antenę", presenter: "" },
-                    { time: "16:45", title: "Głos Azji", presenter: "Weronika Kosobudzka" },
-                    { time: "17:45", title: "Kakofonia", presenter: "Kacper Augustyniak" },
-                    { time: "18:30", title: "Faza Z", presenter: "Dawid Gruszka" },
-                    { time: "20:00", title: "Dźwięki subiektywne", presenter: "Monika" },
-                    { time: "21:00", title: "Zejście z Anteny", presenter: "" }
-                ];
-            }
-
-            if (dateStr === '2026-09-18') {
-                return [
-                    { time: "14:55", title: "Wejście na Antenę", presenter: "" },
-                    { time: "15:00", title: "Mów Dalej", presenter: "Isia Bond" },
-                    { time: "16:00", title: "Fala Z", presenter: "Dawid Gruszka" },
-                    { time: "16:45", title: "Głos Azji", presenter: "Weronika Kosobudzka" },
-                    { time: "17:45", title: "Kakofonia", presenter: "Kacper Augustyniak" },
-                    { time: "18:30", title: "Blaszak", presenter: "Lauri Potocki" },
-                    { time: "20:00", title: "Dźwięki subiektywne", presenter: "Monika" },
-                    { time: "21:00", title: "Zejście z Anteny", presenter: "" }
-                ];
-            }
-
-            if (dateStr === '2026-10-28') {
-                return [
-                    { time: "17:00", title: "Wejście na Antenę", presenter: "" },
-                    { time: "17:05", title: "(Nie)dobre, bo polskie", presenter: "Lauri Potocki i Dawid Gruszka" },
-                    { time: "18:05", title: "W co dzisiaj pogramy?", presenter: "Remek Sitnik" },
-                    { time: "19:05", title: "Kakofonia", presenter: "Kacper Augustyniak" },
-                    { time: "20:05", title: "Dziewczyna Pop", presenter: "Oliwia Mik" },
-                    { time: "20:50", title: "Zejście z Anteny", presenter: "" }
-                ];
-            }
-
             const checkDate = new Date(dateObj);
             checkDate.setHours(0,0,0,0);
 
-            if (checkDate >= autumnScheduleStart) {
-                if (checkDate >= autumnScheduleEnd) return null;
+            if (checkDate < minAllowedDate) return null;
 
-                const day = dateObj.getDay();
-                let dayId = '';
-                if (day === 1) dayId = 'poniedzialek';
-                else if (day === 3) dayId = 'sroda';
-                else if (day === 4) dayId = 'czwartek';
-                else if (day === 5) dayId = 'piatek';
-                else return null;
+            const day = dateObj.getDay();
+            let dayId = '';
+            if (day === 1) dayId = 'poniedzialek';
+            else if (day === 3) dayId = 'sroda';
+            else if (day === 4) dayId = 'czwartek';
+            else if (day === 5) dayId = 'piatek';
 
-                const startMonday = new Date(2026, 9, 19);
+            // --- NOWA RAMÓWKA JESIENNO-ZIMOWA (21.10.2026 - 31.03.2027) ---
+            if (checkDate >= autumnScheduleStart && checkDate < autumnScheduleEnd) {
+                if (!dayId) return null;
+
+                // Wyjątek Halloweenowy: 28 października 2026
+                if (dateStr === '2026-10-28' && dayId === 'sroda') {
+                    return [
+                        { time: "17:00", title: "Wejście na Antenę", presenter: "" },
+                        { time: "17:05", title: "(Nie)dobre, bo polskie", presenter: "Lauri Potocki i Dawid Gruszka" },
+                        { time: "18:05", title: "W co dzisiaj pogramy?", presenter: "Remek Sitnik" },
+                        { time: "19:05", title: "Kakofonia", presenter: "Kacper Augustyniak" },
+                        { time: "20:05", title: "Dziewczyna Pop", presenter: "Oliwia Mik" },
+                        { time: "20:50", title: "Zejście z Anteny", presenter: "" }
+                    ];
+                }
+
+                const autumnStartMonday = new Date(2026, 9, 19); // Poniedziałek tygodnia startowego (19.10.2026)
                 const targetMonday = new Date(checkDate);
                 const dayNr = (targetMonday.getDay() + 6) % 7;
                 targetMonday.setDate(targetMonday.getDate() - dayNr);
 
-                const diffWeeks = Math.round((targetMonday.getTime() - startMonday.getTime()) / (1000 * 60 * 60 * 24 * 7));
-                const variantKey = (diffWeeks % 2 === 0) ? 'wariantB' : 'wariantA';
+                const diffTime = targetMonday.getTime() - autumnStartMonday.getTime();
+                const weekIndex = Math.round(diffTime / (1000 * 60 * 60 * 24 * 7));
 
+                const variantKey = (weekIndex % 2 === 0) ? 'wariantB' : 'wariantA';
                 const baseData = autumnScheduleData[variantKey][dayId];
                 if (!baseData) return null;
 
@@ -843,13 +964,22 @@
 
                 if (dateStr > '2026-11-17') {
                     if (variantKey === 'wariantA' && dayId === 'poniedzialek') {
-                        renderedData = [
-                            { time: "17:10", title: "Wejście na Antenę", presenter: "" },
-                            { time: "17:15", title: "Replay", presenter: "Szymon Majka" },
-                            { time: "18:00", title: "Kakofonia", presenter: "Kacper Augustyniak" },
-                            { time: "18:45", title: "Po seansie", presenter: "Maria Buczyńska" },
-                            { time: "19:30", title: "Zejście z Anteny", presenter: "" }
-                        ];
+                        if (dateStr >= '2026-12-03') {
+                            renderedData = [
+                                { time: "17:10", title: "Wejście na Antenę", presenter: "" },
+                                { time: "17:15", title: "Replay", presenter: "Szymon Majka" },
+                                { time: "18:15", title: "Kakofonia", presenter: "Kacper Augustyniak" },
+                                { time: "19:00", title: "Zejście z Anteny", presenter: "" }
+                            ];
+                        } else {
+                            renderedData = [
+                                { time: "17:10", title: "Wejście na Antenę", presenter: "" },
+                                { time: "17:15", title: "Replay", presenter: "Szymon Majka" },
+                                { time: "18:00", title: "Kakofonia", presenter: "Kacper Augustyniak" },
+                                { time: "18:45", title: "Po seansie", presenter: "Maria Buczyńska" },
+                                { time: "19:30", title: "Zejście z Anteny", presenter: "" }
+                            ];
+                        }
                     }
                     if (variantKey === 'wariantB' && dayId === 'czwartek') {
                         renderedData = [
@@ -865,13 +995,33 @@
                 return renderedData;
             }
 
-            // Blokada renderowania wiosennych zaplanowanych audycji od 15 Czerwca 2026 włącznie.
-            // Z wyjątkiem nowej letniej ramówki od 24 lipca 2026
-            const summerFridayStart = new Date(2026, 6, 24);
+            // Blokada po 14 czerwca 2026, z wyjątkiem letniej ramówki (24.07 - 20.10.2026)
             if (checkDate >= endOfScheduleDate) {
-                if (checkDate >= summerFridayStart && dateObj.getDay() === 5) {
+                if (checkDate >= summerFridayStart && checkDate < autumnScheduleStart && dateObj.getDay() === 5) {
                     const diffDays = Math.round((checkDate.getTime() - summerFridayStart.getTime()) / (1000 * 60 * 60 * 24));
                     if (diffDays % 14 === 0) {
+                        if (dateStr === '2026-09-04') {
+                            return [
+                                { time: "16:40", title: "Wejście na Antenę", presenter: "" },
+                                { time: "16:45", title: "Głos Azji", presenter: "Weronika Kosobudzka" },
+                                { time: "17:45", title: "Kakofonia", presenter: "Kacper Augustyniak" },
+                                { time: "18:30", title: "Faza Z", presenter: "Dawid Gruszka" },
+                                { time: "20:00", title: "Dźwięki subiektywne", presenter: "Monika" },
+                                { time: "21:00", title: "Zejście z Anteny", presenter: "" }
+                            ];
+                        }
+                        if (dateStr === '2026-09-18') {
+                            return [
+                                { time: "14:55", title: "Wejście na Antenę", presenter: "" },
+                                { time: "15:00", title: "Mów Dalej", presenter: "Isia Bond" },
+                                { time: "16:00", title: "Fala Z", presenter: "Dawid Gruszka" },
+                                { time: "16:45", title: "Głos Azji", presenter: "Weronika Kosobudzka" },
+                                { time: "17:45", title: "Kakofonia", presenter: "Kacper Augustyniak" },
+                                { time: "18:30", title: "Blaszak", presenter: "Lauri Potocki" },
+                                { time: "20:00", title: "Dźwięki subiektywne", presenter: "Monika" },
+                                { time: "21:00", title: "Zejście z Anteny", presenter: "" }
+                            ];
+                        }
                         return [
                             { time: "15:55", title: "Wejście na Antenę", presenter: "" },
                             { time: "16:00", title: "Fala Z", presenter: "Dawid Gruszka" },
@@ -886,13 +1036,7 @@
                 return null;
             }
 
-            const day = dateObj.getDay();
-            let dayId = '';
-            if (day === 1) dayId = 'poniedzialek';
-            else if (day === 3) dayId = 'sroda';
-            else if (day === 4) dayId = 'czwartek';
-            else if (day === 5) dayId = 'piatek';
-            else return null;
+            if (!dayId) return null;
 
             const newScheduleStart = new Date(2026, 4, 4); // 4 maja 2026
 
@@ -1225,14 +1369,16 @@
                 }, 800);
             }
 
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
 
             let currentDate = getNow();
             currentDate.setDate(1);
 
-            // Jeśli wizyta następuje po zakończeniu wiosennej ramówki, przesuń na odpowiedni miesiąc
-            if (getNow() >= endOfScheduleDate && getNow() < new Date(2026, 6, 24)) {
-                currentDate = new Date(2026, 6, 1); // Pokaż lipiec, bo tam startuje letnia ramówka
+            // Jeśli wizyta następuje w wakacyjnej przerwie, przesuń na lipiec
+            if (getNow() >= endOfScheduleDate && getNow() < summerFridayStart) {
+                currentDate = new Date(2026, 6, 1);
             }
 
             let selectedDate = getClosestBroadcastDate(getNow());
@@ -1251,53 +1397,16 @@
                     current.setHours(0,0,0,0);
                 }
 
-                const summerFridayStart = new Date(2026, 6, 24);
-
-                // Jeśli jesteśmy w wakacyjnej przerwie, skocz od razu do pierwszej letniej audycji
-                if (current >= endOfScheduleDate && current < summerFridayStart) {
-                    return new Date(summerFridayStart);
-                }
-
-                // Szukanie w trakcie letniej ramówki
-                if (current >= summerFridayStart && current < autumnScheduleStart) {
-                    let testDate = new Date(current);
-                    for(let i = 0; i < 14; i++) { // Szukaj do 2 tygodni do przodu
-                        if (testDate.getDay() === 5) {
-                            const diffDays = Math.round((testDate - summerFridayStart) / 86400000);
-                            if (diffDays >= 0 && diffDays % 14 === 0) {
-                                return new Date(testDate);
-                            }
-                        }
-                        testDate.setDate(testDate.getDate() + 1);
-                    }
-                }
-
-                // Szukanie w trakcie jesienno-zimowej ramówki
-                if (current >= autumnScheduleStart) {
-                    let testDate = new Date(current);
-                    for (let i = 0; i < 14; i++) {
-                        if (testDate < autumnScheduleEnd && getScheduleForDate(testDate)) {
-                            return new Date(testDate);
-                        }
-                        testDate.setDate(testDate.getDate() + 1);
-                    }
-                    return current < autumnScheduleEnd ? current : new Date(2027, 2, 26);
-                }
-
-                for(let i = 0; i < 7; i++) {
+                for (let i = 0; i < 60; i++) {
                     const testDate = new Date(current);
                     testDate.setDate(current.getDate() + i);
-                    const day = testDate.getDay();
-                    const dateStr = formatDateStr(testDate);
-
-                    const isHistoricalMonday = (day === 1 && testDate < new Date(2026, 3, 27));
-                    if (((day >= 3 && day <= 5) || (day === 1 && !isHistoricalMonday)) && !cancelledDates.includes(dateStr)) {
-                        if (testDate < endOfScheduleDate) {
-                            return testDate;
-                        }
+                    const schedule = getScheduleForDate(testDate);
+                    if (schedule && schedule.length > 0) {
+                        return testDate;
                     }
                 }
-                return current < endOfScheduleDate ? current : new Date(2026, 5, 11);
+
+                return current < autumnScheduleEnd ? current : new Date(2027, 2, 31);
             }
 
             document.getElementById('prev-month').addEventListener('click', () => {
@@ -1336,37 +1445,16 @@
                 for (let i = 1; i <= daysInMonth; i++) {
                     const dateObj = new Date(year, month, i);
                     const dayOfWeek = dateObj.getDay();
-                    const dateStr = formatDateStr(dateObj);
 
-                    const isHistoricalMonday = (dayOfWeek === 1 && dateObj < new Date(2026, 3, 27));
-                    let isBroadcastDay = ((dayOfWeek >= 3 && dayOfWeek <= 5) || (dayOfWeek === 1 && !isHistoricalMonday));
+                    const daySchedule = getScheduleForDate(dateObj);
+                    const isBroadcastDay = Boolean(daySchedule && daySchedule.length > 0);
 
-                    if (cancelledDates.includes(dateStr)) {
-                        isBroadcastDay = false;
-                    }
-
-                    const summerFridayStart = new Date(2026, 6, 24);
-
-                    // Zablokuj renderowanie ramówki od daty końcowej, uwzględniając letnie piątki oraz nową ramówkę od 21.10.2026
-                    if (dateObj >= minAllowedDate && dateObj < endOfScheduleDate) {
+                    if (
+                        (dateObj >= minAllowedDate && dateObj < endOfScheduleDate) ||
+                        (dateObj >= autumnScheduleStart && dateObj < autumnScheduleEnd) ||
+                        isBroadcastDay
+                    ) {
                         weekHasAllowedDays = true;
-                    } else if (dateObj >= summerFridayStart && dateObj < autumnScheduleStart && dayOfWeek === 5) {
-                        const diffDays = Math.round((dateObj - summerFridayStart) / 86400000);
-                        if (diffDays % 14 === 0) {
-                            weekHasAllowedDays = true;
-                        } else {
-                            isBroadcastDay = false;
-                        }
-                    } else if (dateObj >= autumnScheduleStart && dateObj < autumnScheduleEnd) {
-                        const daySchedule = getScheduleForDate(dateObj);
-                        if (daySchedule && daySchedule.length > 0) {
-                            isBroadcastDay = true;
-                            weekHasAllowedDays = true;
-                        } else {
-                            isBroadcastDay = false;
-                        }
-                    } else {
-                        isBroadcastDay = false;
                     }
 
                     const isSelectedWeek = isSameWeek(dateObj, selectedDate);
@@ -1522,19 +1610,22 @@
                     const renderedData = getScheduleForDate(specificDate);
                     if (!renderedData || renderedData.length === 0) return;
                     const styling = styleDictionary[dayInfo.color];
+                    const displayDayName = (dateStr === '2026-10-28') ? `${dayInfo.name} 🦇` : dayInfo.name;
                     const col = document.createElement('div');
-                    const dayHeaderName = dateStr === '2026-10-28' ? `${dayInfo.name} 🦇` : dayInfo.name;
                     let html = `
                         <h3 class="text-base font-bold mb-4 flex items-center gap-2 ${styling.text}">
-                            <span class="w-2 h-6 ${styling.bg} rounded-full shrink-0"></span> <span class="truncate">${dayHeaderName}</span>
+                            <span class="w-2 h-6 ${styling.bg} rounded-full shrink-0"></span> <span class="truncate">${displayDayName}</span>
                         </h3>
                         <div class="space-y-3">
                     `;
-                    renderedData.forEach(item => {
+                    renderedData.forEach((item, idx) => {
                         const elementId = `schedule-item-${dateStr}-${item.time.replace(':','')}`;
                         const presenterHtml = item.presenter ? `<p class="text-xs text-gray-400 mt-1 leading-tight">${item.presenter}</p>` : '';
+                        const hasDesc = Boolean(getShowDescription(item.title));
+                        const clickableAttrs = hasDesc ? `data-show-idx="${idx}" role="button" tabindex="0"` : '';
+                        const clickableClass = hasDesc ? 'schedule-card-clickable' : '';
                         html += `
-                            <div id="${elementId}" class="relative glass-panel p-3 rounded-xl border-l-4 ${styling.borderL} ${styling.borderHover} transition-colors duration-300 group">
+                            <div id="${elementId}" ${clickableAttrs} class="relative glass-panel p-3 rounded-xl border-l-4 ${styling.borderL} ${styling.borderHover} ${clickableClass} transition-colors duration-300 group">
                                 <span class="${styling.text} font-bold text-xs font-mono tracking-wide mb-1 block">${item.time}</span>
                                 <h4 class="text-sm font-bold text-white transition leading-tight">${item.title}</h4>
                                 ${presenterHtml}
@@ -1543,9 +1634,22 @@
                     });
                     html += `</div>`;
                     col.innerHTML = html;
+                    col.querySelectorAll('[data-show-idx]').forEach(card => {
+                        const item = renderedData[Number(card.dataset.showIdx)];
+                        const handleOpen = () => openShowModal(item.title, item.presenter, item.time, dayInfo.color);
+                        card.addEventListener('click', handleOpen);
+                        card.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                handleOpen();
+                            }
+                        });
+                    });
                     container.appendChild(col);
                 });
-                lucide.createIcons();
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
                 updateLiveStatus();
             }
         });
@@ -1555,81 +1659,6 @@
             const scrollAmount = 150;
             if (direction === 'up') { list.scrollBy({ top: -scrollAmount, behavior: 'smooth' }); }
             else { list.scrollBy({ top: scrollAmount, behavior: 'smooth' }); }
-        }
-
-        const radioStreamUrl = "https://uk6freenew.listen2myradio.com/live.mp3?typeportmount=s1_4501_stream_788952852";
-        let radioAudioPlayer = new Audio(radioStreamUrl);
-        let isRadioPlaying = false;
-        let isStreamUnlocked = false;
-        let previousVolume = 0.5;
-        radioAudioPlayer.volume = previousVolume;
-
-        function toggleBottomPlayer() {
-            const playWrapper = document.getElementById('icon-play-wrapper');
-            const pauseWrapper = document.getElementById('icon-pause-wrapper');
-            const playBtn = document.getElementById('bottom-play-btn');
-            if (isRadioPlaying) {
-                radioAudioPlayer.pause();
-                radioAudioPlayer.src = "";
-                playWrapper.classList.remove('hidden');
-                pauseWrapper.classList.add('hidden');
-                isRadioPlaying = false;
-            } else {
-                if (!isStreamUnlocked) {
-                    const unlockWindow = window.open('https://uniradioprojekt.radio12345.com/', 'UnlockPlayer', 'width=10,height=10,left=9999,top=9999');
-                    if(playBtn) { playBtn.style.opacity = '0.5'; playBtn.style.pointerEvents = 'none'; }
-                    setTimeout(() => {
-                        if (unlockWindow && !unlockWindow.closed) { unlockWindow.close(); }
-                        startRadioPlayback();
-                        isStreamUnlocked = true;
-                        if(playBtn) { playBtn.style.opacity = '1'; playBtn.style.pointerEvents = 'auto'; }
-                    }, 1000);
-                } else {
-                    startRadioPlayback();
-                }
-            }
-        }
-
-        function startRadioPlayback() {
-            const playWrapper = document.getElementById('icon-play-wrapper');
-            const pauseWrapper = document.getElementById('icon-pause-wrapper');
-            radioAudioPlayer.src = radioStreamUrl;
-            radioAudioPlayer.play().catch(error => { console.error("Błąd podczas odtwarzania radia:", error); });
-            playWrapper.classList.add('hidden');
-            pauseWrapper.classList.remove('hidden');
-            isRadioPlaying = true;
-        }
-
-        function updateVolumeIcon(val) {
-            document.getElementById('icon-vol-2').classList.add('hidden');
-            document.getElementById('icon-vol-1').classList.add('hidden');
-            document.getElementById('icon-vol-x').classList.add('hidden');
-            if (val === 0) { document.getElementById('icon-vol-x').classList.remove('hidden'); }
-            else if (val < 0.5) { document.getElementById('icon-vol-1').classList.remove('hidden'); }
-            else { document.getElementById('icon-vol-2').classList.remove('hidden'); }
-        }
-
-        const volumeSliderEl = document.getElementById('volume-slider');
-        if (volumeSliderEl) {
-            volumeSliderEl.addEventListener('input', (e) => {
-                const vol = parseFloat(e.target.value);
-                radioAudioPlayer.volume = vol;
-                if (vol > 0) { previousVolume = vol; }
-                updateVolumeIcon(vol);
-            });
-        }
-
-        function toggleMute() {
-            const slider = document.getElementById('volume-slider');
-            if (radioAudioPlayer.volume > 0) {
-                previousVolume = radioAudioPlayer.volume;
-                radioAudioPlayer.volume = 0;
-                slider.value = 0;
-            } else {
-                radioAudioPlayer.volume = previousVolume > 0 ? previousVolume : 0.5;
-                slider.value = radioAudioPlayer.volume;
-            }
-            updateVolumeIcon(radioAudioPlayer.volume);
         }
 
         function toggleMobileMenu() {
